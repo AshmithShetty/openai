@@ -23,6 +23,8 @@ import JobTailoring from './resume/JobTailoring.jsx'
 import ATSChecker from './resume/ATSChecker.jsx'
 import ResumeTemplates from './resume/ResumeTemplates.jsx'
 import SkillGapAnalyzer from './resume/SkillGapAnalyzer.jsx'
+import InterviewSetup from './interview/InterviewSetup.jsx'
+import InterviewPage from './interview/InterviewPage.jsx'
 import SubmissionResults from './pages/SubmissionResults.jsx'
 
 createRoot(document.getElementById('root')).render(
@@ -55,6 +57,10 @@ createRoot(document.getElementById('root')).render(
         <Route path="/resume/ats-check" element={<ATSChecker />} />
         <Route path="/resume/templates" element={<ResumeTemplates />} />
         <Route path="/resume/skill-gap" element={<SkillGapAnalyzer />} />
+
+        {/* Interview Routes */}
+        <Route path="/interview" element={<InterviewSetup />} />
+        <Route path="/interview/room" element={<InterviewPage />} />
       </Routes>
     </Router>
   </StrictMode>,

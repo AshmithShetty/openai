@@ -380,6 +380,10 @@ function App() {
                   <Link to="/resume" className="w-[70%] bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-3 rounded-3xl font-semibold text-sm transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
                     <span>{feature.title}</span>
                   </Link>
+                ) : feature.title === "Interview Simulator" ? (
+                  <Link to="/interview" className="w-[70%] bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-3 rounded-3xl font-semibold text-sm transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+                    <span>{feature.title}</span>
+                  </Link>
                 ) : (
                   <button className="w-[70%] bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-3 rounded-3xl font-semibold text-sm transition-all duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
                     <span>{feature.title}</span>

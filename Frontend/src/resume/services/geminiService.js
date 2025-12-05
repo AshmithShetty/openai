@@ -1,30 +1,24 @@
 import axios from 'axios';
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
-
-// Initialize Gemini client
-const geminiClient = axios.create({
-  baseURL: GEMINI_API_URL,
-  params: {
-    key: GEMINI_API_KEY
-  }
-});
 
 // Generate resume content using Gemini
 export const generateResumeContent = async (prompt) => {
   try {
-    const response = await geminiClient.post('', {
-      contents: [
-        {
-          parts: [
-            {
-              text: prompt
-            }
-          ]
-        }
-      ]
-    });
+    const response = await axios.post(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        contents: [
+          {
+            parts: [
+              {
+                text: prompt
+              }
+            ]
+          }
+        ]
+      }
+    );
 
     if (response.data.candidates && response.data.candidates.length > 0) {
       return response.data.candidates[0].content.parts[0].text;
@@ -182,6 +176,49 @@ Write the complete cover letter body (no salutation).`;
   return generateResumeContent(prompt);
 };
 
+// Generate interview response (for Interview Simulator)
+export const generateInterviewResponse = async (chatHistory, context) => {
+  const { company, candidateName, jobDescription, resumeSummary, roundType } = context;
+
+  // Build system prompt for the interview
+  let systemPrompt = `You are a senior hiring manager at ${company}. You are conducting a ${roundType || 'technical'} interview with ${candidateName} for the following position:
+
+Job Description:
+${jobDescription}
+
+Candidate's Resume Summary:
+${resumeSummary}
+
+Interview Guidelines:
+1. Ask ONE specific question at a time based on their resume and the job description
+2. Start by asking about a specific project, skill, or experience from their resume that matches the JD
+3. Be professional but critical - dig deeper into their responses
+4. Ask follow-up questions based on their answers
+5. Evaluate both technical knowledge and problem-solving approach
+6. If they give a good answer, acknowledge it and move to the next relevant topic
+7. Keep your questions concise and clear
+8. Focus on real-world scenarios and practical applications
+
+Important: Keep responses under 3 sentences. Be conversational but professional.`;
+
+  let prompt = systemPrompt;
+
+  // Format chat history for simple prompt
+  if (chatHistory.length === 0) {
+    prompt += '\n\nStart the interview with a greeting and your first question.';
+  } else {
+    prompt += '\n\nPrevious conversation:\n';
+    chatHistory.forEach(message => {
+      const role = message.role === 'user' ? 'Candidate' : 'Interviewer';
+      prompt += `${role}: ${message.content}\n`;
+    });
+    prompt += '\nInterviewer: Continue the interview with your next question or follow-up.';
+  }
+
+  // Use the same generateResumeContent function that's working
+  return generateResumeContent(prompt);
+};
+
 export default {
   generateResumeContent,
   improveExperienceDescription,
@@ -189,5 +226,6 @@ export default {
   tailorResumeForRole,
   analyzeSkillGaps,
   generateATSFeedback,
-  generateCoverLetter
+  generateCoverLetter,
+  generateInterviewResponse
 };
